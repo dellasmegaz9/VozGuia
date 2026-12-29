@@ -1,0 +1,2 @@
+inkscape icon.svg -w 192 -h 192 -o icon-192.png
+inkscape icon.svg -w 512 -h 512 -o icon-512.png
