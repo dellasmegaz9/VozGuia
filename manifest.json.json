@@ -1,0 +1,26 @@
+{
+  "name": "VozGuia - Assistente Acessível",
+  "short_name": "VozGuia",
+  "description": "Aplicativo acessível com comando de voz, localização, detector de obstáculos, leitor de texto, notas e scanner.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#FFD700",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

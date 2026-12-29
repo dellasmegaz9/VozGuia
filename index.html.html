@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+  <title>VozGuia - Assistente Acessível</title>
+  <meta name="description" content="Aplicativo acessível com comando de voz, localização, detector de obstáculos, leitor de texto, notas e scanner.">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#FFD700">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --text: #FFFFFF;
+      --accent: #FFD700;
+      --accent-text: #000000;
+      --danger: #FF3B30;
+      --border: #FFD700;
+      --font-size: 20px;
+    }
+
+    [data-theme="yellow-black"] {
+      --bg: #000000;
+      --surface: #141400;
+      --text: #FFD700;
+      --accent: #FFD700;
+      --accent-text: #000000;
+      --border: #FFD700;
+    }
+
+    [data-theme="light"] {
+      --bg: #FFFFFF;
+      --surface: #F0F0F0;
+      --text: #000000;
+      --accent: #0056B3;
+      --accent-text: #FFFFFF;
+      --border: #000000;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 98px 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--surface);
+      border-bottom: 3px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand { font-weight: 800; font-size: 1.15em; }
+    .a11y-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95em;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      padding: 12px 14px;
+      background-color: var(--surface);
+      color: var(--text);
+      min-height: 48px;
+    }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 4px solid #00E5FF;
+      outline-offset: 2px;
+    }
+
+    .btn-primary { background-color: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-danger { background-color: var(--danger); color: #FFFFFF; border-color: #FFFFFF; }
+    .btn-small { padding: 8px 12px; min-height: 44px; font-size: 0.85em; }
+
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .big-btn { width: 100%; padding: 18px; font-size: 1.1em; margin-bottom: 12px; display: block; text-align: center; }
+    .sos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+    textarea, input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1em;
+      margin-bottom: 10px;
+    }
+
+    .note-item { border: 2px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background-color: var(--bg); }
+    .note-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+    video {
+      width: 100%;
+      max-height: 260px;
+      background: #000;
+      border: 3px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      object-fit: cover;
+    }
+
+    .status-box {
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px dashed var(--border);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .warn-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid #00E5FF;
+      font-size: 0.85em;
+      margin-bottom: 12px;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--surface);
+      border-top: 3px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 100;
+    }
+
+    nav.bottom-nav button {
+      border: none;
+      border-right: 1px solid var(--border);
+      border-radius: 0;
+      padding: 12px 2px;
+      min-height: 68px;
+      font-size: 0.78em;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    nav.bottom-nav button:last-child { border-right: none; }
+    nav.bottom-nav button.active { background-color: var(--accent); color: var(--accent-text); }
+  </style>
+</head>
+<body data-theme="default">
+
+  <header>
+    <div class="brand">VozGuia</div>
+    <div class="a11y-controls" role="toolbar" aria-label="Controles de acessibilidade">
+      <button class="btn-small" id="btnTheme" aria-label="Alternar tema">Tema</button>
+      <button class="btn-small" id="btnFontMinus" aria-label="Diminuir fonte">A-</button>
+      <button class="btn-small" id="btnFontPlus" aria-label="Aumentar fonte">A+</button>
+      <button class="btn-small btn-primary" id="btnAutoVoice" aria-pressed="true">Voz: ON</button>
+      <button class="btn-small" id="btnHaptics" aria-pressed="true">Vibra: ON</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="liveAnnouncer" class="status-box" role="status" aria-live="polite">
+      Bem-vindo ao VozGuia. Toque nos botões para navegar ou pedir resumo.
+    </div>
+
+    <!-- INÍCIO -->
+    <section id="tab-home" class="tab-panel active" aria-label="Início">
+      <button class="big-btn btn-primary" id="btnTimeDate">Ouvir Data e Hora</button>
+      <button class="big-btn" id="btnVoiceCommand">Comando de Voz (Falar)</button>
+      <button class="big-btn" id="btnScreenSummary">Ler Resumo da Tela</button>
+      <button class="big-btn" id="btnInstallPwa" style="display:none;">Instalar Aplicativo no Celular</button>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Emergência / SOS</h2>
+        <div class="sos-grid">
+          <button class="btn-danger" onclick="callNumber('192', 'SAMU 192')">SAMU 192</button>
+          <button class="btn-danger" onclick="callNumber('190', 'Polícia 190')">Polícia 190</button>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="sosContact"><strong>Contato de Confiança:</strong></label>
+          <input type="tel" id="sosContact" placeholder="Digite o telefone com DDD">
+          <div class="sos-grid">
+            <button id="btnSaveSos">Salvar Contato</button>
+            <button class="btn-primary" id="btnCallSos">Ligar Contato</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCALIZAÇÃO -->
+    <section id="tab-geo" class="tab-panel" aria-label="Localização">
+      <div class="card">
+        <h2 style="margin-top:0;">Localização Atual (GPS)</h2>
+        <button class="big-btn btn-primary" id="btnGetLocation">Onde Estou (Ler GPS)</button>
+        <button class="big-btn" id="btnShareLocation">Copiar / Compartilhar Local</button>
+        <div id="geoOutput" class="status-box">Nenhuma localização consultada ainda.</div>
+      </div>
+    </section>
+
+    <!-- OBSTÁCULOS -->
+    <section id="tab-radar" class="tab-panel" aria-label="Detector de Obstáculos">
+      <div class="card">
+        <h2 style="margin-top:0;">Detector de Obstáculos (Câmera)</h2>
+        <div class="warn-box">
+          Aviso: estimativa visual simples por câmera. Não substitui bengala branca, cão-guia ou sensores de distância.
+        </div>
+        <video id="radarVideo" autoplay playsinline muted style="display:none;"></video>
+        <canvas id="radarCanvas" width="64" height="48" style="display:none;"></canvas>
+        <button class="big-btn btn-primary" id="btnStartRadar">Ativar Detector</button>
+        <button class="big-btn btn-danger" id="btnStopRadar" style="display:none;">Parar Detector</button>
+        <div id="radarStatus" class="status-box">Detector desligado.</div>
+      </div>
+    </section>
+
+    <!-- NOTAS -->
+    <section id="tab-notes" class="tab-panel" aria-label="Notas por Voz">
+      <div class="card">
+        <h2 style="margin-top:0;">Nova Nota</h2>
+        <textarea id="noteInput" rows="3" placeholder="Digite ou toque em Ditar Nota..."></textarea>
+        <button class="big-btn btn-primary" id="btnDictateNote">Ditar Nota por Voz</button>
+        <button class="big-btn" id="btnSaveNote">Salvar Nota</button>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;">Notas Salvas</h2>
+        <div id="notesList">Nenhuma nota salva ainda.</div>
+      </div>
+    </section>
+
+    <!-- LEITOR & SCANNER -->
+    <section id="tab-tools" class="tab-panel" aria-label="Leitor e Scanner">
+      <div class="card">
+        <h2 style="margin-top:0;">Leitor de Texto</h2>
+        <textarea id="readerInput" rows="4" placeholder="Cole ou digite um texto para ouvir..."></textarea>
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="btn-small" data-rate="0.75">Lento</button>
+          <button class="btn-small btn-primary" data-rate="1">Normal</button>
+          <button class="btn-small" data-rate="1.35">Rápido</button>
+        </div>
+        <button class="big-btn btn-primary" id="btnReadText">Ler Texto Agora</button>
+        <button class="big-btn" id="btnStopReading">Parar Leitura</button>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-top:0;">Scanner de Código</h2>
+        <video id="cameraPreview" autoplay playsinline muted style="display:none;"></video>
+        <button class="big-btn btn-primary" id="btnStartScan">Ativar Câmera (Código)</button>
+        <button class="big-btn" id="btnStopScan" style="display:none;">Fechar Câmera</button>
+        <button class="big-btn" id="btnSimulateScan">Simular Código 7891000100103</button>
+        <input type="text" id="manualBarcode" placeholder="Digite o código manualmente">
+        <button class="big-btn" id="btnSaveManualCode">Registrar Código</button>
+        <div id="scanHistory">Nenhum código lido ainda.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" role="tablist" aria-label="Navegação principal">
+    <button class="active" role="tab" data-tab="home">Início</button>
+    <button role="tab" data-tab="geo">Local</button>
+    <button role="tab" data-tab="radar">Radar</button>
+    <button role="tab" data-tab="notes">Notas</button>
+    <button role="tab" data-tab="tools">Ler/Scan</button>
+  </nav>
+
+  <script>
+    let autoVoice = true;
+    let hapticsOn = true;
+    let currentRate = 1;
+    let currentFontSize = 20;
+    const themes = ['default', 'yellow-black', 'light'];
+    let themeIndex = 0;
+
+    let lastLocationText = '';
+    let radarStream = null;
+    let radarTimer = null;
+    let prevFrame = null;
+    let lastAlertAt = 0;
+
+    let videoStream = null;
+    let scanInterval = null;
+    let deferredPrompt = null;
+
+    const liveAnnouncer = document.getElementById('liveAnnouncer');
+
+    function vibrate(pattern) {
+      if (!hapticsOn || !navigator.vibrate) return;
+      try { navigator.vibrate(pattern); } catch (e) {}
+    }
+
+    function playBeep(freq = 600, duration = 0.08) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, duration * 1000);
+      } catch (e) {}
+    }
+
+    function speak(text, force = false) {
+      liveAnnouncer.textContent = text;
+      if (!autoVoice && !force) return;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'pt-BR';
+        utter.rate = currentRate;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    // Cabeçalho
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      vibrate(25); playBeep(700);
+      themeIndex = (themeIndex + 1) % themes.length;
+      document.body.setAttribute('data-theme', themes[themeIndex]);
+      const names = ['Preto e Branco', 'Amarelo no Preto', 'Claro de Alto Contraste'];
+      speak('Tema alterado para ' + names[themeIndex]);
+    });
+
+    document.getElementById('btnFontPlus').addEventListener('click', () => {
+      vibrate(20); playBeep(800);
+      currentFontSize = Math.min(34, currentFontSize + 2);
+      document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
+      speak('Fonte ' + currentFontSize + ' pixels.');
+    });
+
+    document.getElementById('btnFontMinus').addEventListener('click', () => {
+      vibrate(20); playBeep(500);
+      currentFontSize = Math.max(16, currentFontSize - 2);
+      document.documentElement.style.setProperty('--font-size', currentFontSize + 'px');
+      speak('Fonte ' + currentFontSize + ' pixels.');
+    });
+
+    document.getElementById('btnAutoVoice').addEventListener('click', (e) => {
+      autoVoice = !autoVoice;
+      e.target.textContent = autoVoice ? 'Voz: ON' : 'Voz: OFF';
+      e.target.setAttribute('aria-pressed', String(autoVoice));
+      vibrate(30);
+      if (autoVoice) speak('Leitura automática ativada.', true);
+    });
+
+    document.getElementById('btnHaptics').addEventListener('click', (e) => {
+      hapticsOn = !hapticsOn;
+      e.target.textContent = hapticsOn ? 'Vibra: ON' : 'Vibra: OFF';
+      e.target.setAttribute('aria-pressed', String(hapticsOn));
+      speak(hapticsOn ? 'Vibração ativada.' : 'Vibração desligada.', true);
+    });
+
+    // Navegação
+    const navButtons = document.querySelectorAll('nav.bottom-nav button');
+    const panels = document.querySelectorAll('.tab-panel');
+    let currentTab = 'home';
+
+    function switchTab(tabName) {
+      vibrate(20); playBeep(650);
+      if (tabName !== 'radar') stopRadar();
+      if (tabName !== 'tools') stopCamera();
+      currentTab = tabName;
+      navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      panels.forEach(panel => panel.classList.toggle('active', panel.id === 'tab-' + tabName));
+      const map = {
+        home: 'Início',
+        geo: 'Localização',
+        radar: 'Detector de obstáculos',
+        notes: 'Notas',
+        tools: 'Leitor e Scanner'
+      };
+      speak('Aba ' + map[tabName] + ' aberta.');
+    }
+
+    navButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    // Início
+    document.getElementById('btnTimeDate').addEventListener('click', () => {
+      vibrate(30); playBeep(750);
+      const now = new Date();
+      speak(`Agora são ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, ${now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}.`, true);
+    });
+
+    document.getElementById('btnScreenSummary').addEventListener('click', () => {
+      vibrate(25);
+      const voz = autoVoice ? 'ligada' : 'desligada';
+      const loc = lastLocationText ? `Última localização: ${lastLocationText}.` : 'Sem localização consultada.';
+      speak(`Tela atual: ${currentTab}. Voz ${voz}. ${loc}`, true);
+    });
+
+    function startSpeechRecognition(onResult) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { speak('Reconhecimento de voz não suportado neste navegador.', true); return; }
+      vibrate(35); playBeep(880, 0.12);
+      const rec = new SR();
+      rec.lang = 'pt-BR';
+      rec.onresult = (ev) => onResult(ev.results[0][0].transcript);
+      rec.onerror = () => speak('Não consegui ouvir. Tente novamente.', true);
+      rec.start();
+    }
+
+    document.getElementById('btnVoiceCommand').addEventListener('click', () => {
+      startSpeechRecognition((text) => {
+        const lower = text.toLowerCase();
+        if (lower.includes('hora') || lower.includes('data')) document.getElementById('btnTimeDate').click();
+        else if (lower.includes('onde') || lower.includes('local')) { switchTab('geo'); document.getElementById('btnGetLocation').click(); }
+        else if (lower.includes('obstáculo') || lower.includes('radar')) { switchTab('radar'); document.getElementById('btnStartRadar').click(); }
+        else if (lower.includes('nota')) switchTab('notes');
+        else if (lower.includes('ler') || lower.includes('código')) switchTab('tools');
+        else speak('Você disse: ' + text, true);
+      });
+    });
+
+    // SOS
+    const sosInput = document.getElementById('sosContact');
+    sosInput.value = localStorage.getItem('vozguia_sos') || '';
+    document.getElementById('btnSaveSos').addEventListener('click', () => {
+      localStorage.setItem('vozguia_sos', sosInput.value.trim());
+      vibrate([25, 40, 25]); speak('Contato de confiança salvo.');
+    });
+    function callNumber(num, label) {
+      vibrate([120, 60, 120]); speak('Ligando para ' + label, true);
+      window.location.href = 'tel:' + num;
+    }
+    document.getElementById('btnCallSos').addEventListener('click', () => {
+      const saved = localStorage.getItem('vozguia_sos') || sosInput.value.trim();
+      if (!saved) { speak('Nenhum contato salvo.', true); return; }
+      callNumber(saved, 'Contato de Confiança');
+    });
+
+    // Localização
+    document.getElementById('btnGetLocation').addEventListener('click', () => {
+      if (!navigator.geolocation) { speak('GPS não disponível neste aparelho.', true); return; }
+      vibrate(30); speak('Buscando localização GPS...', true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          const acc = Math.round(pos.coords.accuracy);
+          lastLocationText = `Latitude ${lat}, longitude ${lon}, precisão de ${acc} metros`;
+          document.getElementById('geoOutput').textContent = `${lastLocationText}. Maps: https://maps.google.com/?q=${lat},${lon}`;
+          speak(lastLocationText, true);
+        },
+        () => speak('Não foi possível obter a localização. Verifique a permissão de GPS.', true),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    document.getElementById('btnShareLocation').addEventListener('click', async () => {
+      if (!lastLocationText) { speak('Consulte a localização primeiro.', true); return; }
+      const text = document.getElementById('geoOutput').textContent;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Minha Localização - VozGuia', text }); return; } catch (e) {}
+      }
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+        speak('Localização copiada.', true);
+      }
+    });
+
+    // Detector de obstáculos (estimativa simples por câmera)
+    function stopRadar() {
+      if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
+      if (radarStream) { radarStream.getTracks().forEach(t => t.stop()); radarStream = null; }
+      prevFrame = null;
+      document.getElementById('radarVideo').style.display = 'none';
+      document.getElementById('btnStopRadar').style.display = 'none';
+      document.getElementById('btnStartRadar').style.display = 'block';
+      document.getElementById('radarStatus').textContent = 'Detector desligado.';
+    }
+
+    document.getElementById('btnStartRadar').addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        speak('Câmera não disponível.', true); return;
+      }
+      try {
+        const video = document.getElementById('radarVideo');
+        const canvas = document.getElementById('radarCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        radarStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = radarStream;
+        video.style.display = 'block';
+        document.getElementById('btnStartRadar').style.display = 'none';
+        document.getElementById('btnStopRadar').style.display = 'block';
+        speak('Detector de obstáculos ativado.', true);
+
+        radarTimer = setInterval(() => {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let sum = 0, diff = 0;
+          const curr = new Uint8Array(data.length / 4);
+          for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+            const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
+            curr[j] = lum;
+            sum += lum;
+            if (prevFrame) diff += Math.abs(lum - prevFrame[j]);
+          }
+          prevFrame = curr;
+          const avgLum = sum / curr.length;
+          const avgDiff = diff / curr.length;
+          const now = Date.now();
+          const statusEl = document.getElementById('radarStatus');
+
+          if (avgLum < 35) {
+            statusEl.textContent = 'Alerta: ambiente muito escuro.';
+            if (now - lastAlertAt > 4500) { lastAlertAt = now; vibrate([120, 60, 120]); playBeep(320, 0.2); speak('Ambiente muito escuro.', true); }
+          } else if (avgDiff > 42) {
+            statusEl.textContent = 'Atenção: mudança rápida à frente (possível obstáculo).';
+            if (now - lastAlertAt > 3500) { lastAlertAt = now; vibrate([180, 80, 180]); playBeep(920, 0.2); speak('Atenção à frente.', true); }
+          } else {
+            statusEl.textContent = 'Caminho sem variação brusca detectada.';
+          }
+        }, 400);
+      } catch (e) {
+        speak('Não foi possível acessar a câmera do detector.', true);
+      }
+    });
+
+    document.getElementById('btnStopRadar').addEventListener('click', () => { stopRadar(); speak('Detector parado.'); });
+
+    // Notas
+    function loadNotes() {
+      const notes = JSON.parse(localStorage.getItem('vozguia_notes') || '[]');
+      const container = document.getElementById('notesList');
+      if (!notes.length) { container.textContent = 'Nenhuma nota salva ainda.'; return; }
+      container.innerHTML = '';
+      notes.forEach((note, index) => {
+        const div = document.createElement('div'); div.className = 'note-item';
+        const p = document.createElement('div'); p.textContent = note;
+        const actions = document.createElement('div'); actions.className = 'note-actions';
+        const btnRead = document.createElement('button'); btnRead.className = 'btn-small btn-primary'; btnRead.textContent = 'Ouvir'; btnRead.onclick = () => speak(note, true);
+        const btnDel = document.createElement('button'); btnDel.className = 'btn-small btn-danger'; btnDel.textContent = 'Excluir';
+        btnDel.onclick = () => { notes.splice(index, 1); localStorage.setItem('vozguia_notes', JSON.stringify(notes)); loadNotes(); speak('Nota excluída.'); };
+        actions.append(btnRead, btnDel); div.append(p, actions); container.appendChild(div);
+      });
+    }
+    document.getElementById('btnDictateNote').addEventListener('click', () => startSpeechRecognition((text) => { document.getElementById('noteInput').value = text; speak('Nota ditada: ' + text, true); }));
+    document.getElementById('btnSaveNote').addEventListener('click', () => {
+      const input = document.getElementById('noteInput');
+      const text = input.value.trim();
+      if (!text) { speak('Digite ou dite uma nota.', true); return; }
+      const notes = JSON.parse(localStorage.getItem('vozguia_notes') || '[]');
+      notes.unshift(text);
+      localStorage.setItem('vozguia_notes', JSON.stringify(notes));
+      input.value = ''; loadNotes(); vibrate(30); speak('Nota salva.');
+    });
+    loadNotes();
+
+    // Leitor & Scanner
+    document.querySelectorAll('[data-rate]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-rate]').forEach(b => b.classList.remove('btn-primary'));
+        btn.classList.add('btn-primary');
+        currentRate = parseFloat(btn.dataset.rate);
+        speak('Velocidade ' + btn.textContent + '.');
+      });
+    });
+    document.getElementById('btnReadText').addEventListener('click', () => {
+      const text = document.getElementById('readerInput').value.trim();
+      if (!text) { speak('Digite um texto para ler.', true); return; }
+      speak(text, true);
+    });
+    document.getElementById('btnStopReading').addEventListener('click', () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); });
+
+    function loadScanHistory() {
+      const history = JSON.parse(localStorage.getItem('vozguia_scans') || '[]');
+      const container = document.getElementById('scanHistory');
+      if (!history.length) { container.textContent = 'Nenhum código lido ainda.'; return; }
+      container.innerHTML = '';
+      history.forEach(item => {
+        const div = document.createElement('div'); div.className = 'note-item';
+        div.textContent = `${item.code} (${item.date})`; div.onclick = () => speak('Código ' + item.code, true);
+        container.appendChild(div);
+      });
+    }
+    function saveScan(code) {
+      const history = JSON.parse(localStorage.getItem('vozguia_scans') || '[]');
+      history.unshift({ code, date: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) });
+      localStorage.setItem('vozguia_scans', JSON.stringify(history.slice(0, 15)));
+      loadScanHistory(); vibrate([40, 40, 40]); speak('Código ' + code, true);
+    }
+    function stopCamera() {
+      if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+      if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+      document.getElementById('cameraPreview').style.display = 'none';
+      document.getElementById('btnStopScan').style.display = 'none';
+      document.getElementById('btnStartScan').style.display = 'block';
+    }
+    document.getElementById('btnStartScan').addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { speak('Câmera indisponível.', true); return; }
+      try {
+        const video = document.getElementById('cameraPreview');
+        videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = videoStream; video.style.display = 'block';
+        document.getElementById('btnStartScan').style.display = 'none';
+        document.getElementById('btnStopScan').style.display = 'block';
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'qr_code'] });
+          scanInterval = setInterval(async () => {
+            try { const codes = await detector.detect(video); if (codes.length) { stopCamera(); saveScan(codes[0].rawValue); } } catch (e) {}
+          }, 500);
+        } else { speak('Leitura automática não suportada. Use o campo manual.', true); }
+      } catch (e) { speak('Erro ao abrir câmera.', true); }
+    });
+    document.getElementById('btnStopScan').addEventListener('click', () => { stopCamera(); speak('Câmera fechada.'); });
+    document.getElementById('btnSimulateScan').addEventListener('click', () => saveScan('7891000100103'));
+    document.getElementById('btnSaveManualCode').addEventListener('click', () => {
+      const code = document.getElementById('manualBarcode').value.trim();
+      if (!code) { speak('Digite um código.', true); return; }
+      saveScan(code); document.getElementById('manualBarcode').value = '';
+    });
+    loadScanHistory();
+
+    // PWA & Service Worker
+    const btnInstall = document.getElementById('btnInstallPwa');
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; btnInstall.style.display = 'block'; });
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; btnInstall.style.display = 'none';
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

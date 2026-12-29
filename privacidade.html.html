@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+  <title>Política de Privacidade - VozGuia</title>
+  <meta name="theme-color" content="#FFD700">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #121212;
+      --text: #FFFFFF;
+      --accent: #FFD700;
+      --accent-text: #000000;
+      --border: #FFD700;
+      --font-size: 19px;
+    }
+
+    [data-theme="light"] {
+      --bg: #FFFFFF;
+      --surface: #F0F0F0;
+      --text: #000000;
+      --accent: #0056B3;
+      --accent-text: #FFFFFF;
+      --border: #000000;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 0 40px 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.6;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: var(--surface);
+      border-bottom: 3px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { font-weight: 800; font-size: 1.15em; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button, a.btn-link {
+      font-family: inherit;
+      font-size: 0.9em;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      padding: 10px 14px;
+      background-color: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      display: inline-block;
+      min-height: 44px;
+    }
+
+    button.primary, a.btn-link.primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 4px solid #00E5FF;
+      outline-offset: 2px;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    h1 { margin-top: 0; font-size: 1.5em; color: var(--accent); }
+    [data-theme="light"] h1 { color: var(--accent); }
+    h2 { margin-top: 0; font-size: 1.2em; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    ul { padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    .muted { opacity: 0.9; font-size: 0.9em; }
+  </style>
+</head>
+<body data-theme="dark">
+  <header>
+    <div class="brand">VozGuia — Privacidade</div>
+    <div class="controls" role="toolbar" aria-label="Controles de acessibilidade">
+      <button id="btnRead" class="primary">Ouvir Política</button>
+      <button id="btnStop">Parar</button>
+      <button id="btnTheme">Contraste</button>
+      <a class="btn-link" href="index.html">Voltar ao App</a>
+    </div>
+  </header>
+
+  <main id="policyContent">
+    <section class="card">
+      <h1>Política de Privacidade — VozGuia</h1>
+      <p class="muted"><strong>Última atualização:</strong> Dezembro de 2026</p>
+      <p>
+        O aplicativo <strong>VozGuia</strong> foi desenvolvido com foco em acessibilidade, autonomia e privacidade.
+        Nós <strong>não coletamos, não vendemos e não compartilhamos</strong> seus dados pessoais com servidores externos.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>1. Permissões utilizadas e finalidade</h2>
+      <ul>
+        <li><strong>Microfone:</strong> utilizado exclusivamente para comandos de voz e ditado de notas dentro do aparelho. Nenhum áudio é gravado ou armazenado em servidores externos.</li>
+        <li><strong>Câmera:</strong> utilizada exclusivamente em tempo real para o leitor de código de barras/QR Code e para o detector experimental de obstáculos. Nenhuma foto ou vídeo é salvo ou enviado pela internet.</li>
+        <li><strong>Localização (GPS):</strong> acessada apenas quando você solicita a função "Onde Estou" para leitura em voz alta das coordenadas e compartilhamento manual pelo próprio usuário.</li>
+        <li><strong>Telefone:</strong> utilizado apenas para abrir o discador do dispositivo ao acionar os botões de emergência (SAMU 192, Polícia 190 ou Contato de Confiança).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Armazenamento de dados no aparelho</h2>
+      <p>
+        Suas notas, histórico de códigos lidos e número do contato de confiança ficam salvos
+        <strong>localmente no seu próprio dispositivo</strong> (via <code>localStorage</code> do navegador/aplicativo).
+        Ao desinstalar o aplicativo ou limpar os dados do site, essas informações são apagadas.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>3. Avisos importantes</h2>
+      <p>
+        O detector de obstáculos por câmera é um recurso experimental baseado em variação visual de brilho e contraste.
+        Ele <strong>não substitui</strong> bengala branca, cão-guia ou equipamentos de assistência certificados.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>4. Contato</h2>
+      <p>
+        Em caso de dúvidas sobre esta Política de Privacidade ou sobre o uso do aplicativo,
+        entre em contato pelo e-mail: <strong>[seu-email@exemplo.com]</strong>.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const btnRead = document.getElementById('btnRead');
+    const btnStop = document.getElementById('btnStop');
+    const btnTheme = document.getElementById('btnTheme');
+
+    btnRead.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const text = document.getElementById('policyContent').innerText;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'pt-BR';
+      utter.rate = 1;
+      window.speechSynthesis.speak(utter);
+    });
+
+    btnStop.addEventListener('click', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    btnTheme.addEventListener('click', () => {
+      const current = document.body.getAttribute('data-theme');
+      document.body.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    });
+  </script>
+</body>
+</html>
